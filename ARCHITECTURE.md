@@ -1,4 +1,4 @@
-﻿# Crawlora Architecture
+# Crawlora Architecture
 
 Crawlora is a local-first Chrome Manifest V3 extension for detecting, extracting, cleaning, validating, and exporting structured web data directly in the browser. Every core capability runs deterministically on the client without external network calls or remote processing dependencies.
 

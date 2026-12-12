@@ -1,4 +1,4 @@
-﻿# Crawlora Roadmap
+# Crawlora Roadmap
 
 This roadmap tracks completed **v1.0.0** foundations alongside checked/unchecked milestones for upcoming **AI-assisted web extraction**, **self-healing selectors**, and **ecosystem integrations**.
 
