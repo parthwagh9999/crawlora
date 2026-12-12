@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output & release zips (rebuilt via npm run build && node scripts/package.mjs)
+dist/
+dist-packages/
+coverage/
+
+# Test & Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+playwright-report/
+test-results/
+
+# Logs & OS clutter
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & IDE local files
+.env
+.env.local
+.vscode/
+.idea/

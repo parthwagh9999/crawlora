@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexora Fixture 1: Multi-Table &amp; Layout Stress Suite</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 24px;
+      align-items: start;
+    }
+    main { min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+    aside {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+    }
+    section.fixture-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    section.fixture-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+    section.fixture-card p.desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .thumb {
+      width: 24px;
+      height: 24px;
+      vertical-align: middle;
+      margin-right: 6px;
+      border-radius: 4px;
+    }
+    .hidden-col-display { display: none; }
+    .hidden-col-vis { visibility: hidden; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* CSS Grid Table */
+    .css-grid-table {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .css-grid-header {
+      background: #f1f5f9;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .css-grid-cell {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .css-grid-row {
+      display: contents;
+    }
+
+    /* Flexbox Pseudo-Table */
+    .flex-table {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .flex-row {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .flex-row:last-child { border-bottom: none; }
+    .flex-row.flex-head { background: #f1f5f9; font-weight: 600; }
+    .flex-cell {
+      flex: 1;
+      padding: 8px 10px;
+      border-right: 1px solid var(--border);
+    }
+    .flex-cell:last-child { border-right: none; }
+
+    /* ARIA Role Table & Grid */
+    [role="table"], [role="grid"] {
+      display: table;
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    [role="rowgroup"] { display: table-row-group; }
+    [role="row"] { display: table-row; }
+    [role="columnheader"], [role="cell"], [role="gridcell"] {
+      display: table-cell;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+    [role="columnheader"] {
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+
+    /* Scrollable Inner Container */
+    .scroll-table-wrap {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+    .scroll-table-wrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    /* Expandable Detail Rows */
+    .detail-row {
+      background: #fffbeb !important;
+      display: none;
+    }
+    .detail-row.open {
+      display: table-row;
+    }
+    .toggle-detail-btn {
+      cursor: pointer;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 4px;
+    }
+
+    /* Sidebar Mini Table */
+    .sidebar-table {
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+    .sidebar-table th, .sidebar-table td {
+      padding: 5px 6px;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Multi-Table &amp; Structured Layout Test Fixture</h1>
+    <p>Covers standard, headerless, colspan/rowspan, CSS Grid, Flexbox, ARIA table/grid, scrollable container, expandable rows, nested links/images, duplicates, missing cells, hidden columns, 1,200-row table, and sidebar mini-table.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <!-- 1. Standard HTML table with thead/tbody, nested links & images, duplicates, missing cells, hidden columns -->
+      <section class="fixture-card" id="sec-standard">
+        <h2>1. Standard Table (thead/tbody, Nested Links/Images, Duplicates, Missing Cells, Hidden Columns)</h2>
+        <p class="desc">Primary SaaS account ledger containing nested links, inline SVG data-URI avatars, a duplicate row, a row with missing cells, and hidden internal columns.</p>
+        <table id="standard-accounts-table">
+          <thead>
+            <tr>
+              <th>Account ID</th>
+              <th>Organization</th>
+              <th class="hidden-col-display">Internal Token</th>
+              <th class="hidden-col-vis">Audit Flag</th>
+              <th>Plan Tier</th>
+              <th>Monthly Spend</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ACC-1001</td>
+              <td>
+                <img class="thumb" alt="Northstar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' rx='4' fill='%232563eb'/%3E%3Ctext x='12' y='16' text-anchor='middle' font-size='12' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+                <a href="#account-1001">Northstar Logistics</a>
+              </td>
+              <td class="hidden-col-display">tok_secret_01</td>
+              <td class="hidden-col-vis">OK</td>
+              <td>Enterprise</td>
+              <td>$4,250.00</td>
+              <td><span class="badge">Active</span></td>
+            </tr>
+            <tr>
+              <td>ACC-1002</td>
+              <td>
+                <img class="thumb" alt="BluePeak" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' rx='4' fill='%23059669'/%3E%3Ctext x='12' y='16' text-anchor='middle' font-size='12' fill='%23fff'%3EB%3C/text%3E%3C/svg%3E">
+                <a href="#account-1002">BluePeak Health</a>
+              </td>
+              <td class="hidden-col-display">tok_secret_02</td>
+              <td class="hidden-col-vis">OK</td>
+              <td>Growth</td>
+              <td>$1,180.50</td>
+              <td><span class="badge">Active</span></td>
+            </tr>
+            <!-- Duplicate row of ACC-1002 -->
+            <tr>
+              <td>ACC-1002</td>
+              <td>
+                <img class="thumb" alt="BluePeak" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' rx='4' fill='%23059669'/%3E%3Ctext x='12' y='16' text-anchor='middle' font-size='12' fill='%23fff'%3EB%3C/text%3E%3C/svg%3E">
+                <a href="#account-1002">BluePeak Health</a>
+              </td>
+              <td class="hidden-col-display">tok_secret_02</td>
+              <td class="hidden-col-vis">OK</td>
+              <td>Growth</td>
+              <td>$1,180.50</td>
+              <td><span class="badge">Active</span></td>
+            </tr>
+            <!-- Row with missing cells -->
+            <tr>
+              <td>ACC-1003</td>
+              <td><a href="#account-1003">Cobalt Robotics</a></td>
+              <td class="hidden-col-display">tok_secret_03</td>
+              <td class="hidden-col-vis">REVIEW</td>
+              <td>Starter</td>
+            </tr>
+            <tr>
+              <td>ACC-1004</td>
+              <td>
+                <img class="thumb" alt="Verdant" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' rx='4' fill='%237c3aed'/%3E%3Ctext x='12' y='16' text-anchor='middle' font-size='12' fill='%23fff'%3EV%3C/text%3E%3C/svg%3E">
+                <a href="#account-1004">Verdant Energy</a>
+              </td>
+              <td class="hidden-col-display">tok_secret_04</td>
+              <td class="hidden-col-vis">OK</td>
+              <td>Enterprise</td>
+              <td>$6,900.00</td>
+              <td><span class="badge">Trial</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 2. Headerless HTML table -->
+      <section class="fixture-card" id="sec-headerless">
+        <h2>2. Headerless HTML Table</h2>
+        <p class="desc">Table without <code>&lt;thead&gt;</code> or <code>&lt;th&gt;</code> elements; column inference must generate fallback column labels.</p>
+        <table id="headerless-table">
+          <tbody>
+            <tr>
+              <td>US-EAST-1</td>
+              <td>14.2 ms</td>
+              <td>99.98%</td>
+              <td>Operational</td>
+            </tr>
+            <tr>
+              <td>US-WEST-2</td>
+              <td>21.7 ms</td>
+              <td>99.95%</td>
+              <td>Operational</td>
+            </tr>
+            <tr>
+              <td>EU-CENTRAL-1</td>
+              <td>46.1 ms</td>
+              <td>99.91%</td>
+              <td>Degraded</td>
+            </tr>
+            <tr>
+              <td>AP-SOUTH-1</td>
+              <td>68.4 ms</td>
+              <td>99.99%</td>
+              <td>Operational</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3. Multi-header colspan / rowspan table -->
+      <section class="fixture-card" id="sec-colspan-rowspan">
+        <h2>3. Multi-Header Colspan &amp; Rowspan Table</h2>
+        <p class="desc">Quarterly regional performance matrix with merged header cells and grouped rowspans.</p>
+        <table id="colspan-rowspan-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Region</th>
+              <th rowspan="2">Segment</th>
+              <th colspan="2">Q1 2026</th>
+              <th colspan="2">Q2 2026</th>
+            </tr>
+            <tr>
+              <th>Revenue</th>
+              <th>Orders</th>
+              <th>Revenue</th>
+              <th>Orders</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="2">North America</td>
+              <td>Direct</td>
+              <td>$142,000</td>
+              <td>318</td>
+              <td>$168,500</td>
+              <td>365</td>
+            </tr>
+            <tr>
+              <td>Partner</td>
+              <td>$89,400</td>
+              <td>194</td>
+              <td>$94,200</td>
+              <td>210</td>
+            </tr>
+            <tr>
+              <td rowspan="2">Europe</td>
+              <td>Direct</td>
+              <td>$112,800</td>
+              <td>260</td>
+              <td>$124,100</td>
+              <td>285</td>
+            </tr>
+            <tr>
+              <td>Partner</td>
+              <td>$54,300</td>
+              <td>131</td>
+              <td>$61,900</td>
+              <td>148</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 4. CSS Grid table -->
+      <section class="fixture-card" id="sec-css-grid">
+        <h2>4. CSS Grid Table</h2>
+        <p class="desc">Structured tabular layout implemented solely with CSS <code>display: grid</code> and <code>display: contents</code>.</p>
+        <div class="css-grid-table" id="css-grid-table">
+          <div class="css-grid-header">Service</div>
+          <div class="css-grid-header">Owner</div>
+          <div class="css-grid-header">P95 Latency</div>
+          <div class="css-grid-header">SLA</div>
+
+          <div class="css-grid-row">
+            <div class="css-grid-cell">Auth Gateway</div>
+            <div class="css-grid-cell">Platform Team</div>
+            <div class="css-grid-cell">32 ms</div>
+            <div class="css-grid-cell">99.99%</div>
+          </div>
+          <div class="css-grid-row">
+            <div class="css-grid-cell">Billing Engine</div>
+            <div class="css-grid-cell">FinOps</div>
+            <div class="css-grid-cell">85 ms</div>
+            <div class="css-grid-cell">99.95%</div>
+          </div>
+          <div class="css-grid-row">
+            <div class="css-grid-cell">Search Indexer</div>
+            <div class="css-grid-cell">Discovery</div>
+            <div class="css-grid-cell">114 ms</div>
+            <div class="css-grid-cell">99.90%</div>
+          </div>
+          <div class="css-grid-row">
+            <div class="css-grid-cell">Webhook Dispatcher</div>
+            <div class="css-grid-cell">Integrations</div>
+            <div class="css-grid-cell">49 ms</div>
+            <div class="css-grid-cell">99.97%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Flexbox pseudo-table -->
+      <section class="fixture-card" id="sec-flexbox">
+        <h2>5. Flexbox Pseudo-Table</h2>
+        <p class="desc">Tabular records rendered with nested <code>display: flex</code> rows and cells.</p>
+        <div class="flex-table" id="flexbox-table">
+          <div class="flex-row flex-head">
+            <div class="flex-cell">SKU</div>
+            <div class="flex-cell">Warehouse</div>
+            <div class="flex-cell">On Hand</div>
+            <div class="flex-cell">Reorder Point</div>
+          </div>
+          <div class="flex-row">
+            <div class="flex-cell">HW-8810</div>
+            <div class="flex-cell">Dallas-01</div>
+            <div class="flex-cell">412</div>
+            <div class="flex-cell">100</div>
+          </div>
+          <div class="flex-row">
+            <div class="flex-cell">HW-8811</div>
+            <div class="flex-cell">Newark-03</div>
+            <div class="flex-cell">84</div>
+            <div class="flex-cell">120</div>
+          </div>
+          <div class="flex-row">
+            <div class="flex-cell">HW-8812</div>
+            <div class="flex-cell">Reno-02</div>
+            <div class="flex-cell">960</div>
+            <div class="flex-cell">250</div>
+          </div>
+          <div class="flex-row">
+            <div class="flex-cell">HW-8813</div>
+            <div class="flex-cell">Chicago-04</div>
+            <div class="flex-cell">19</div>
+            <div class="flex-cell">50</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ARIA role="table" & role="grid" tables -->
+      <section class="fixture-card" id="sec-aria">
+        <h2>6. ARIA <code>role="table"</code> and <code>role="grid"</code></h2>
+        <p class="desc">Accessible ARIA-annotated table and interactive grid structures.</p>
+
+        <h3>ARIA <code>role="table"</code></h3>
+        <div role="table" aria-label="Release Schedule" id="aria-role-table">
+          <div role="rowgroup">
+            <div role="row">
+              <div role="columnheader">Version</div>
+              <div role="columnheader">Release Date</div>
+              <div role="columnheader">Channel</div>
+              <div role="columnheader">Lead</div>
+            </div>
+          </div>
+          <div role="rowgroup">
+            <div role="row">
+              <div role="cell">v2.4.0</div>
+              <div role="cell">2026-01-18</div>
+              <div role="cell">Stable</div>
+              <div role="cell">M. Patel</div>
+            </div>
+            <div role="row">
+              <div role="cell">v2.5.0</div>
+              <div role="cell">2026-02-22</div>
+              <div role="cell">Beta</div>
+              <div role="cell">S. Kim</div>
+            </div>
+            <div role="row">
+              <div role="cell">v2.6.0-rc1</div>
+              <div role="cell">2026-03-10</div>
+              <div role="cell">Canary</div>
+              <div role="cell">L. Chen</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:16px;">ARIA <code>role="grid"</code></h3>
+        <div role="grid" aria-label="Feature Flag Matrix" id="aria-role-grid">
+          <div role="row">
+            <div role="columnheader">Flag Key</div>
+            <div role="columnheader">Production</div>
+            <div role="columnheader">Staging</div>
+            <div role="columnheader">Rollout</div>
+          </div>
+          <div role="row">
+            <div role="gridcell">ff_fast_checkout</div>
+            <div role="gridcell">Enabled</div>
+            <div role="gridcell">Enabled</div>
+            <div role="gridcell">100%</div>
+          </div>
+          <div role="row">
+            <div role="gridcell">ff_new_exporter</div>
+            <div role="gridcell">Partial</div>
+            <div role="gridcell">Enabled</div>
+            <div role="gridcell">25%</div>
+          </div>
+          <div role="row">
+            <div role="gridcell">ff_dark_charts</div>
+            <div role="gridcell">Disabled</div>
+            <div role="gridcell">Enabled</div>
+            <div role="gridcell">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Scrollable inner table container -->
+      <section class="fixture-card" id="sec-scrollable">
+        <h2>7. Scrollable Inner Table Container</h2>
+        <p class="desc">Sticky header inside an <code>overflow-y: auto</code> wrapper containing 25 invoice records.</p>
+        <div class="scroll-table-wrap" id="scroll-table-container">
+          <table id="scrollable-invoice-table">
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Customer</th>
+                <th>Issued</th>
+                <th>Amount</th>
+                <th>Paid</th>
+              </tr>
+            </thead>
+            <tbody id="scrollable-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Table with expandable detail rows -->
+      <section class="fixture-card" id="sec-expandable">
+        <h2>8. Table with Expandable Detail Rows</h2>
+        <p class="desc">Primary data rows paired with collapsible <code>.detail-row</code> child rows toggled by button click.</p>
+        <table id="expandable-table">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Subject</th>
+              <th>Priority</th>
+              <th>Assignee</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="summary-row" data-ticket="INC-401">
+              <td>INC-401</td>
+              <td>Checkout timeout on EU cards</td>
+              <td>High</td>
+              <td>A. Rivera</td>
+              <td><button type="button" class="toggle-detail-btn" aria-expanded="false" data-target="detail-401">Expand</button></td>
+            </tr>
+            <tr class="detail-row" id="detail-401">
+              <td colspan="5">
+                <strong>Root Cause:</strong> Retry backoff exceeded gateway 5s timeout window. <strong>Affected:</strong> 142 transactions.
+              </td>
+            </tr>
+            <tr class="summary-row" data-ticket="INC-402">
+              <td>INC-402</td>
+              <td>CSV export encoding mismatch</td>
+              <td>Medium</td>
+              <td>J. Okafor</td>
+              <td><button type="button" class="toggle-detail-btn" aria-expanded="false" data-target="detail-402">Expand</button></td>
+            </tr>
+            <tr class="detail-row" id="detail-402">
+              <td colspan="5">
+                <strong>Root Cause:</strong> Missing UTF-8 BOM on Windows Excel download. <strong>Fix:</strong> Added BOM prefix option.
+              </td>
+            </tr>
+            <tr class="summary-row" data-ticket="INC-403">
+              <td>INC-403</td>
+              <td>Webhook signature clock skew</td>
+              <td>Low</td>
+              <td>K. Tanaka</td>
+              <td><button type="button" class="toggle-detail-btn" aria-expanded="false" data-target="detail-403">Expand</button></td>
+            </tr>
+            <tr class="detail-row" id="detail-403">
+              <td colspan="5">
+                <strong>Root Cause:</strong> Tolerance increased from 60s to 300s per RFC recommendation.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 9. Large 1,200-row table -->
+      <section class="fixture-card" id="sec-large">
+        <h2>9. Large 1,200-Row Performance Table</h2>
+        <p class="desc">Dynamically populated 1,200-row telemetry log table for batch extraction and virtualization/performance benchmarking.</p>
+        <div class="scroll-table-wrap" style="max-height: 320px;">
+          <table id="large-1200-table">
+            <thead>
+              <tr>
+                <th>Row #</th>
+                <th>Event ID</th>
+                <th>Endpoint</th>
+                <th>Method</th>
+                <th>Status Code</th>
+                <th>Duration (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="large-1200-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sidebar mini-table -->
+    <aside aria-label="Sidebar Summary">
+      <h2 style="margin:0 0 6px; font-size:1rem;">Sidebar Mini-Table</h2>
+      <p style="margin:0 0 8px; font-size:0.8rem; color:var(--muted);">Compact navigation/summary widget inside <code>&lt;aside&gt;</code>; multi-table scoring should rank this below main data tables.</p>
+      <table class="sidebar-table" id="sidebar-mini-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Total Tables</td>
+            <td>9</td>
+          </tr>
+          <tr>
+            <td>Large Rows</td>
+            <td>1,200</td>
+          </tr>
+          <tr>
+            <td>Health</td>
+            <td>99.4%</td>
+          </tr>
+        </tbody>
+      </table>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      // Populate 25 scrollable invoice rows
+      const scrollBody = document.getElementById('scrollable-tbody');
+      const customers = ['Acme Corp', 'Globex Inc', 'Initech LLC', 'Umbrella Labs', 'Soylent Foods'];
+      let scrollHtml = '';
+      for (let i = 1; i <= 25; i++) {
+        const cust = customers[(i - 1) % customers.length];
+        const amt = (125 * i + (i % 7) * 19.5).toFixed(2);
+        const day = String(((i - 1) % 28) + 1).padStart(2, '0');
+        scrollHtml += `<tr>
+          <td>INV-${2000 + i}</td>
+          <td>${cust}</td>
+          <td>2026-02-${day}</td>
+          <td>$${amt}</td>
+          <td>${i % 4 === 0 ? 'Pending' : 'Paid'}</td>
+        </tr>`;
+      }
+      scrollBody.innerHTML = scrollHtml;
+
+      // Expandable detail row toggles
+      document.querySelectorAll('.toggle-detail-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = document.getElementById(btn.getAttribute('data-target'));
+          const isOpen = target.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(isOpen));
+          btn.textContent = isOpen ? 'Collapse' : 'Expand';
+        });
+      });
+
+      // Populate 1,200-row table
+      const largeBody = document.getElementById('large-1200-tbody');
+      const endpoints = ['/api/v1/orders', '/api/v1/users', '/api/v1/catalog', '/api/v1/invoices', '/api/v1/events'];
+      const methods = ['GET', 'POST', 'PUT', 'PATCH'];
+      const codes = [200, 200, 200, 201, 204, 400, 404, 500];
+      const chunks = [];
+      for (let r = 1; r <= 1200; r++) {
+        const ep = endpoints[r % endpoints.length];
+        const m = methods[r % methods.length];
+        const c = codes[r % codes.length];
+        const dur = 12 + ((r * 17) % 340);
+        chunks.push(
+          `<tr><td>${r}</td><td>evt_${String(r).padStart(5, '0')}</td><td>${ep}</td><td>${m}</td><td>${c}</td><td>${dur}</td></tr>`
+        );
+      }
+      largeBody.innerHTML = chunks.join('');
+    })();
+  </script>
+</body>
+</html>

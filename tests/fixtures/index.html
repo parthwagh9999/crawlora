@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexora HTML Test Fixture Suite Index</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main { max-width: 960px; margin: 0 auto; }
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #0f172a;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    header p { margin: 0; color: var(--muted); }
+    .fixture-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .fixture-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fixture-card h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+    .fixture-card h2 a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .fixture-card h2 a:hover { text-decoration: underline; }
+    .fixture-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .sublinks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .sublinks a {
+      font-size: 0.8rem;
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      text-decoration: none;
+      background: #f1f5f9;
+    }
+    .sublinks a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Nexora Self-Contained Test Fixture Suite</h1>
+      <p>Zero external network requests. Use these local fixtures for automated Playwright/Vitest DOM verification and manual Chrome extension testing.</p>
+    </header>
+
+    <section class="fixture-grid" aria-label="Fixture Directory">
+      <article class="fixture-card">
+        <h2><a href="tables_multi.html">1. tables_multi.html</a></h2>
+        <p>Standard <code>thead</code>/<code>tbody</code>, headerless, <code>colspan</code>/<code>rowspan</code>, CSS Grid, Flexbox, ARIA <code>role="table"</code> &amp; <code>role="grid"</code>, scrollable container, expandable detail rows, nested links/images, duplicates, missing cells, hidden columns, 1,200-row table, and sidebar mini-table.</p>
+        <div class="sublinks">
+          <a href="tables_multi.html">Open Fixture</a>
+          <a href="tables_multi.html#sec-large">1,200-Row Table</a>
+        </div>
+      </article>
+
+      <article class="fixture-card">
+        <h2><a href="ecommerce_catalog.html">2. ecommerce_catalog.html</a></h2>
+        <p>24+ product cards per page with messy currencies (<code>$1,299.99 </code>, <code>USD 49</code>), ratings (<code>4.7 out of 5</code>), review counts, badges, lazy <code>data-src</code> images, JSON-LD <code>ItemList</code>/<code>Product</code>, Open Graph tags, and Next/Prev pagination.</p>
+        <div class="sublinks">
+          <a href="ecommerce_catalog.html?page=1">Page 1</a>
+          <a href="ecommerce_catalog.html?page=2">Page 2</a>
+          <a href="ecommerce_catalog.html?page=3">Page 3</a>
+        </div>
+      </article>
+
+      <article class="fixture-card">
+        <h2><a href="directory_reviews.html">3. directory_reviews.html</a></h2>
+        <p>Business &amp; restaurant listings with categories, mixed phone formats, addresses, ratings, Schema.org Microdata (<code>itemscope</code>/<code>itemprop</code>), and a Load More button appending 8 listings per click (up to 3 batches).</p>
+        <div class="sublinks">
+          <a href="directory_reviews.html">Open Fixture</a>
+        </div>
+      </article>
+
+      <article class="fixture-card">
+        <h2><a href="infinite_scroll.html">4. infinite_scroll.html</a></h2>
+        <p>Dynamic job feed appending 10 cards per scroll batch (up to 4 batches) with "No more results" footer, inner scrollable container toggle, numbered pagination mode, and expandable accordion details.</p>
+        <div class="sublinks">
+          <a href="infinite_scroll.html">Infinite Scroll</a>
+          <a href="infinite_scroll.html?mode=numbered&amp;page=1">Numbered Mode</a>
+        </div>
+      </article>
+
+      <article class="fixture-card">
+        <h2><a href="edge_cases.html">5. edge_cases.html</a></h2>
+        <p>Dirty data stress test: mixed whitespace, inconsistent dates, varied currency strings, emails, phones, duplicates, empty rows, missing attributes, broken/partial cards, and 300ms SPA DOM mutation.</p>
+        <div class="sublinks">
+          <a href="edge_cases.html">Open Fixture</a>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

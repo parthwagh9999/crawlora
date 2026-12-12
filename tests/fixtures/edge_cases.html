@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexora Fixture 5: Dirty Data &amp; SPA Edge Cases Stress Test</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 12px;
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.4rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    section h2 { margin: 0 0 6px; font-size: 1.1rem; }
+    section p.desc { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .edge-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      background: #fff;
+    }
+    .edge-card h3 { margin: 0 0 6px; font-size: 0.95rem; }
+    .spa-status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fef3c7;
+      color: var(--warn);
+      margin-bottom: 10px;
+    }
+    .spa-status.ready {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .skeleton {
+      padding: 16px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      color: var(--muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Dirty Data, Malformed DOM &amp; SPA Mutation Stress Test</h1>
+      <p>Tests cleaning pipelines, normalization rules, deduplication, missing attributes, empty rows, broken cards, and async SPA rendering (300ms delay).</p>
+    </header>
+
+    <!-- 1. Dirty Data Table -->
+    <section id="sec-dirty-table">
+      <h2>1. Dirty Data Table (Whitespace, Dates, Currencies, Emails, Phones, Duplicates, Empty Rows)</h2>
+      <p class="desc">Contains inconsistent formatting, invisible characters, blank rows, and exact/near-duplicate records.</p>
+      <table id="dirty-records-table">
+        <thead>
+          <tr>
+            <th>Contact Name</th>
+            <th>Signup Date</th>
+            <th>Amount</th>
+            <th>Email</th>
+            <th>Phone</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>  Alice   Smith&#10;  </td>
+            <td>2026-03-15</td>
+            <td>$1,234.56</td>
+            <td>  Alice.Smith+work@Example.COM </td>
+            <td>+1 (800) 555-0199</td>
+          </tr>
+          <tr>
+            <td>&nbsp;&nbsp;Bob&#9;Jones&#8203;</td>
+            <td>03/15/2026</td>
+            <td>USD 99.5</td>
+            <td>bob [at] company [dot] io</td>
+            <td>800.555.0123</td>
+          </tr>
+          <tr>
+            <td>Clara   O'Connor</td>
+            <td>15-Mar-2026</td>
+            <td>€ 2.499,00</td>
+            <td><a href="mailto:clara@eurotech.invalid">clara@eurotech.invalid</a></td>
+            <td>0044 20 7946 0958</td>
+          </tr>
+          <!-- Exact duplicate of Clara -->
+          <tr>
+            <td>Clara   O'Connor</td>
+            <td>15-Mar-2026</td>
+            <td>€ 2.499,00</td>
+            <td><a href="mailto:clara@eurotech.invalid">clara@eurotech.invalid</a></td>
+            <td>0044 20 7946 0958</td>
+          </tr>
+          <!-- Near-duplicate differing only in whitespace & case -->
+          <tr>
+            <td>  clara o'connor  </td>
+            <td>March 15, 2026</td>
+            <td>€ 2.499,00</td>
+            <td>CLARA@EUROTECH.INVALID</td>
+            <td>0044 20 7946 0958</td>
+          </tr>
+          <!-- Empty row 1 (zero cells) -->
+          <tr></tr>
+          <!-- Empty row 2 (whitespace-only cells) -->
+          <tr>
+            <td></td>
+            <td>   </td>
+            <td>&nbsp;</td>
+            <td>&#9;&#10;</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Kenji Sato (東京)</td>
+            <td>2026/03/15 14:30 UTC</td>
+            <td>¥12,800</td>
+            <td>not-an-email</td>
+            <td>555-1234</td>
+          </tr>
+          <tr>
+            <td>Mina Al-Mansoor</td>
+            <td>Yesterday</td>
+            <td>-$45.00</td>
+            <td>mina@example.invalid</td>
+            <td>ext 42</td>
+          </tr>
+          <tr>
+            <td>Naïve Café &amp; Co. 🚀</td>
+            <td>Invalid Date</td>
+            <td>(120.00)</td>
+            <td></td>
+            <td>N/A</td>
+          </tr>
+          <tr>
+            <td>Missing Cells Row</td>
+            <td>N/A</td>
+            <td>TBD</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 2. Broken / Partial Cards & Missing Attributes -->
+    <section id="sec-broken-cards">
+      <h2>2. Broken / Partial Cards &amp; Missing Attributes</h2>
+      <p class="desc">Repeating card list where elements lack <code>href</code>, <code>src</code>, <code>alt</code>, titles, or prices, plus escaped entities.</p>
+      <div class="cards-grid" id="broken-cards-grid">
+        <article class="edge-card" data-card="complete">
+          <img width="48" height="48" alt="Valid Icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%232563eb'/%3E%3C/svg%3E">
+          <h3><a href="#item-ok">Complete Reference Card</a></h3>
+          <div class="card-price">$49.99</div>
+          <div class="card-note">Status: Clean</div>
+        </article>
+
+        <!-- Missing alt and missing href -->
+        <article class="edge-card" data-card="missing-attrs">
+          <img width="48" height="48" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%2364748b'/%3E%3C/svg%3E">
+          <h3><a>Link Without Href &amp; Img Without Alt</a></h3>
+          <div class="card-price">  £75  </div>
+          <div class="card-note">Entities: &lt;script&gt;alert(1)&lt;/script&gt;</div>
+        </article>
+
+        <!-- Missing image src and missing price -->
+        <article class="edge-card" data-card="missing-src-price">
+          <img width="48" height="48" alt="Broken Image Placeholder">
+          <h3><a href="#item-no-price">Card Missing Img Src &amp; Price</a></h3>
+          <div class="card-note">Price element omitted</div>
+        </article>
+
+        <!-- Missing title element -->
+        <article class="edge-card" data-card="missing-title">
+          <div class="card-price">--</div>
+          <div class="card-note">Partial card with no heading or link</div>
+        </article>
+
+        <!-- Empty card -->
+        <article class="edge-card" data-card="empty"></article>
+      </div>
+    </section>
+
+    <!-- 3. SPA DOM Mutation After 300ms -->
+    <section id="sec-spa-mutation">
+      <h2>3. Async SPA DOM Mutation (300ms Delay)</h2>
+      <p class="desc">Simulates client-side hydration: starts with a loading skeleton and injects structured records 300ms after page load.</p>
+      <div class="spa-status" id="spa-status">Hydrating SPA data...</div>
+      <div id="spa-dynamic-container">
+        <div class="skeleton" id="spa-skeleton">Loading dynamic records (300ms)...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      setTimeout(function () {
+        const statusEl = document.getElementById('spa-status');
+        const container = document.getElementById('spa-dynamic-container');
+        statusEl.textContent = 'SPA Hydration Complete (300ms)';
+        statusEl.classList.add('ready');
+        container.innerHTML = `
+          <div class="cards-grid" id="spa-rendered-grid">
+            <article class="edge-card spa-item" data-spa-id="SPA-01">
+              <h3><a href="#spa-01">Hydrated Record Alpha</a></h3>
+              <div class="card-price">$299.00</div>
+              <div class="card-note">Updated: 2026-03-15</div>
+            </article>
+            <article class="edge-card spa-item" data-spa-id="SPA-02">
+              <h3><a href="#spa-02">Hydrated Record Beta</a></h3>
+              <div class="card-price">$549.50</div>
+              <div class="card-note">Updated: 2026-03-16</div>
+            </article>
+            <article class="edge-card spa-item" data-spa-id="SPA-03">
+              <h3><a href="#spa-03">Hydrated Record Gamma</a></h3>
+              <div class="card-price">$89.00</div>
+              <div class="card-note">Updated: 2026-03-17</div>
+            </article>
+          </div>
+        `;
+      }, 300);
+    })();
+  </script>
+</body>
+</html>
