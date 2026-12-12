@@ -1,4 +1,4 @@
-﻿# Crawlora — Intelligent Web Data Extraction Chrome Extension (MV3)
+# Crawlora — Intelligent Web Data Extraction Chrome Extension (MV3)
 
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4f46e5.svg)](./manifest.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-2563eb.svg)](./tsconfig.json)
@@ -12,11 +12,19 @@ Every detection pass, DOM traversal, cleaning rule, quality calculation, Indexed
 
 ---
 
-## Visual Overview
+## Visual Overview & Auto-Select Gallery
 
-| Tight Multi-Colored Webpage Boxes (Select & Extract) | Detached Large Data Viewer & Analytics | Side Panel Overview & Auto Hover Help |
+| Tight Multi-Colored Field Boxes (Live E-Commerce) | Auto-Selected Catalog Card Field Overlays | Automatic Table Discovery (`FIND TABLES`) |
 | :---: | :---: | :---: |
-| ![Tight Field Overlays on Webpage](./docs/screenshots/tight-field-overlays.png) | ![Detached Resizable Data Viewer](./docs/screenshots/data-viewer.png) | ![Side Panel Overview with Hover Help Box](./docs/screenshots/sidepanel-hover-help.png) |
+| ![Tight Field Overlays on Live Amazon Search](./docs/screenshots/tight-field-overlays.png) | ![Tight Multi-Colored Boxes on Product Catalog](./docs/screenshots/autoselect-catalog-boxes.png) | ![Automatic Numbered Table Outlines](./docs/screenshots/auto-find-tables.png) |
+
+| Interactive Repeating-Group Auto-Select | Popup Auto-Detect Summary & Preview | Tables Tab + Deeper Field Discovery |
+| :---: | :---: | :---: |
+| ![Interactive Repeating Element Picker HUD](./docs/screenshots/element-autoselect.png) | ![Popup Instant Auto-Detect Recognition](./docs/screenshots/popup-autodetect.png) | ![Tables View with Find More Details Scanner](./docs/screenshots/tables-find-more-details.png) |
+
+| Detached Resizable Data Viewer & Insights | Deep Enrich From Detail Pages | Side Panel Overview & Hover Help Box |
+| :---: | :---: | :---: |
+| ![Detached Resizable Data Viewer](./docs/screenshots/data-viewer.png) | ![Deep Link Enricher Panel in Data Viewer](./docs/screenshots/viewer-deep-enrich.png) | ![Side Panel Overview with Hover Help Box](./docs/screenshots/sidepanel-hover-help.png) |
 
 ---
 
